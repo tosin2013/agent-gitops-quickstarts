@@ -1,0 +1,33 @@
+---
+# Wave 1: Label ODF nodes (lab-worker-0/1/2) BEFORE ODF operator deploys at wave 2
+# Applies cluster.ocs.openshift.io/openshift-storage="" label and
+# node.ocs.openshift.io/storage=true taint to ODF-disk workers only.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: odf-node-labeler
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  destination:
+    namespace: openshift-storage
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: gitops/cluster-config/openshift-data-foundation-operator/config-helpers/node-labeler/overlays/kvm
+    repoURL: https://github.com/tosin2013/agent-gitops-quickstarts.git
+    targetRevision: main
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+    syncOptions:
+    - CreateNamespace=true
+    - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        maxDuration: 3m0s
+        factor: 2
